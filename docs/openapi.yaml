@@ -1,0 +1,13 @@
+# このファイルは第3章で定義したOpenAPI 3.1仕様書と同一です
+# 詳細は第3章を参照してください
+
+openapi: 3.1.0
+info:
+  title: UP-T Cart API
+  version: 1.0.0
+  description: |
+    ヘッドレス自社カート「UP-Tカート」のREST API仕様。
+    マルチテナント対応、GMOPG決済連携、GA4/GTM-SS計測統合。
+
+# （以下省略 - 第3章の内容と同一）
+# 実際のプロジェクトでは第3章で定義した完全なYAMLを配置してください

@@ -1,0 +1,95 @@
+version: '3.9'
+
+services:
+  # Laravel API
+  api:
+    build:
+      context: ./backend
+      target: development
+    container_name: upt-cart-api
+    volumes:
+      - ./backend:/var/www/html
+      - api-storage:/var/www/html/storage
+    ports:
+      - "8080:8080"
+    environment:
+      - APP_ENV=local
+      - APP_DEBUG=true
+      - DB_CONNECTION=mysql
+      - DB_HOST=mysql
+      - DB_PORT=3306
+      - DB_DATABASE=upt_cart
+      - DB_USERNAME=upt_user
+      - DB_PASSWORD=upt_password
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+    depends_on:
+      - mysql
+      - redis
+    networks:
+      - upt-network
+
+  # MySQL Database
+  mysql:
+    image: mysql:8.0
+    container_name: upt-cart-mysql
+    volumes:
+      - mysql-data:/var/lib/mysql
+    ports:
+      - "3306:3306"
+    environment:
+      - MYSQL_ROOT_PASSWORD=root_password
+      - MYSQL_DATABASE=upt_cart
+      - MYSQL_USER=upt_user
+      - MYSQL_PASSWORD=upt_password
+    command: --default-authentication-plugin=mysql_native_password
+    networks:
+      - upt-network
+
+  # Redis Cache & Queue
+  redis:
+    image: redis:7-alpine
+    container_name: upt-cart-redis
+    volumes:
+      - redis-data:/data
+    ports:
+      - "6379:6379"
+    networks:
+      - upt-network
+
+  # Mailpit (Mail Testing)
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: upt-cart-mailpit
+    ports:
+      - "1025:1025"  # SMTP
+      - "8025:8025"  # Web UI
+    networks:
+      - upt-network
+
+  # React Frontend (Vite Dev Server)
+  frontend:
+    build:
+      context: ./frontend
+      target: development
+    container_name: upt-cart-frontend
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_URL=http://localhost:8080/v1
+    depends_on:
+      - api
+    networks:
+      - upt-network
+
+volumes:
+  mysql-data:
+  redis-data:
+  api-storage:
+
+networks:
+  upt-network:
+    driver: bridge
